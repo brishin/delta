@@ -202,6 +202,16 @@ pub struct Opt {
     /// If a relativized file path exceeds this width then the diff stat will be misaligned.
     pub diff_stat_align_width: usize,
 
+    #[arg(long = "annotation-file", value_name = "PATH", value_hint = ValueHint::FilePath)]
+    /// Path to a JSON file describing how to group and reorder the diff.
+    ///
+    /// When set, delta groups files in the diff according to an external annotation. The
+    /// JSON file must have a top-level "sections" array; each section has a "title", a
+    /// "description" (rendered as markdown), and a "files" list of objects with "path" and
+    /// optional "note". Files referenced by the annotation are rendered together under that
+    /// section's heading; any remaining files appear under "Other changes".
+    pub annotation_file: Option<PathBuf>,
+
     #[arg(long = "features", value_name = "FEATURES")]
     /// Names of delta features to activate (space-separated).
     ///
@@ -1399,6 +1409,7 @@ impl Opt {
 // pseudo-flag commands such as --list-languages
 lazy_static! {
     static ref IGNORED_OPTION_NAMES: HashSet<&'static str> = vec![
+        "annotation-file",
         "generate-completion",
         "list-languages",
         "list-syntax-themes",

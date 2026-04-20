@@ -7,6 +7,7 @@ mod config;
 mod delta;
 mod edits;
 mod env;
+mod annotate;
 mod features;
 mod format;
 mod git_config;
@@ -186,7 +187,11 @@ pub fn run_app(
             return Ok(config.error_exit_code);
         }
 
-        let res = delta(io::stdin().lock().byte_lines(), &mut writer, &config);
+        let res = if let Some(path) = config.annotation_file.clone() {
+            annotate::run(io::stdin().lock(), &mut writer, &config, &path)
+        } else {
+            delta(io::stdin().lock().byte_lines(), &mut writer, &config)
+        };
 
         if let Err(error) = res {
             match error.kind() {
@@ -232,7 +237,11 @@ pub fn run_app(
             .unwrap_or_else(|| panic!("Failed to open stdout"));
         let cmd_stdout_buf = io::BufReader::new(cmd_stdout);
 
-        let res = delta(cmd_stdout_buf.byte_lines(), &mut writer, &config);
+        let res = if let Some(path) = config.annotation_file.clone() {
+            annotate::run(cmd_stdout_buf, &mut writer, &config, &path)
+        } else {
+            delta(cmd_stdout_buf.byte_lines(), &mut writer, &config)
+        };
 
         if let Err(error) = res {
             let _ = cmd.wait(); // for clippy::zombie_processes

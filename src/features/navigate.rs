@@ -31,6 +31,7 @@ pub fn make_feature() -> Vec<(String, OptionValueFunction)> {
 
 // Construct the regexp used by less for paging, if --show-themes or --navigate is enabled.
 pub fn make_navigate_regex(
+    section_stride: bool,
     show_themes: bool,
     file_modified_label: &str,
     file_added_label: &str,
@@ -38,7 +39,10 @@ pub fn make_navigate_regex(
     file_renamed_label: &str,
     hunk_label: &str,
 ) -> String {
-    if show_themes {
+    if section_stride {
+        // Annotation mode: every section title line begins with `§` at column 0.
+        "^§".to_string()
+    } else if show_themes {
         "^Theme:".to_string()
     } else {
         let optional_regexp = |find: &str| {
@@ -163,6 +167,24 @@ mod tests {
     use std::fs::remove_file;
 
     use crate::tests::integration_test_utils;
+
+    #[test]
+    fn test_section_stride_regex() {
+        let regex = super::make_navigate_regex(true, false, "Δ", "+", "-", ">", "•");
+        assert_eq!(regex, "^§");
+    }
+
+    #[test]
+    fn test_section_stride_overrides_show_themes() {
+        let regex = super::make_navigate_regex(true, true, "Δ", "+", "-", ">", "•");
+        assert_eq!(regex, "^§");
+    }
+
+    #[test]
+    fn test_default_regex_unchanged_when_section_stride_off() {
+        let regex = super::make_navigate_regex(false, false, "Δ", "", "", "", "•");
+        assert_eq!(regex, "^(commit|Δ|•)");
+    }
 
     #[test]
     #[ignore]

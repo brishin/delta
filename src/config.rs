@@ -56,6 +56,7 @@ pub struct Config {
     pub diff_args: String,
     pub diff_stat_align_width: usize,
     pub error_exit_code: i32,
+    pub annotation_file: Option<PathBuf>,
     pub file_added_label: String,
     pub file_copied_label: String,
     pub file_modified_label: String,
@@ -251,6 +252,7 @@ impl From<cli::Opt> for Config {
             && (opt.navigate_regex.is_none() || opt.navigate_regex == Some("".to_string()))
         {
             Some(navigate::make_navigate_regex(
+                opt.annotation_file.is_some(),
                 opt.show_themes,
                 &file_modified_label,
                 &file_added_label,
@@ -304,6 +306,7 @@ impl From<cli::Opt> for Config {
             diff_args: opt.diff_args,
             diff_stat_align_width: opt.diff_stat_align_width,
             error_exit_code: 2, // Use 2 for error because diff uses 0 and 1 for non-error.
+            annotation_file: opt.annotation_file,
             file_added_label,
             file_copied_label,
             file_modified_label,
